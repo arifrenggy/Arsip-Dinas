@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus_surat'])) {
   $stmtFile = $pdo->prepare('SELECT nama_file FROM surat WHERE id = ?');
   $stmtFile->execute([$idHapus]);
   if ($f = $stmtFile->fetchColumn()) {
-    @unlink(__DIR__ . '/uploads/' . basename($f));
+    hapus_isi(basename($f));
   }
   $pdo->prepare('DELETE FROM surat WHERE id = ?')->execute([$idHapus]);
   header('Location: surat.php?msg=deleted');
@@ -57,15 +57,15 @@ if (isset($_GET['unduh'])) {
   $stmtUnduh = $pdo->prepare('SELECT nama_file, nama_asli FROM surat WHERE id = ?');
   $stmtUnduh->execute([$idUnduh]);
   $rFile = $stmtUnduh->fetch();
-  $path = ($rFile && !empty($rFile['nama_file'])) ? __DIR__ . '/uploads/' . basename($rFile['nama_file']) : '';
-  if (!$rFile || !is_file($path)) {
+  $isiFile = ($rFile && !empty($rFile['nama_file'])) ? ambil_isi(basename($rFile['nama_file'])) : null;
+  if (!$rFile || !$isiFile) {
     http_response_code(404);
     exit('File lampiran surat tidak ditemukan.');
   }
   header('Content-Type: application/octet-stream');
   header('Content-Disposition: attachment; filename="' . str_replace('"', '', $rFile['nama_asli']) . '"');
-  header('Content-Length: ' . filesize($path));
-  readfile($path);
+  header('Content-Length: ' . strlen($isiFile['isi']));
+  echo $isiFile['isi'];
   exit;
 }
 

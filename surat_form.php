@@ -77,12 +77,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $error = 'Ukuran file melebihi batas maksimal ' . ukuran(MAX_UKURAN) . '.';
     } else {
       $baru = 'surat_' . bin2hex(random_bytes(10)) . '.' . $ext;
-      if (move_uploaded_file($f['tmp_name'], __DIR__ . '/uploads/' . $baru)) {
-        if ($nama_file) @unlink(__DIR__ . '/uploads/' . basename($nama_file));
+      if (simpan_isi($baru, $f['tmp_name'])) {
+        if ($nama_file) hapus_isi(basename($nama_file));
         $nama_file = $baru;
         $nama_asli = $f['name'];
       } else {
-        $error = 'File gagal disimpan ke folder uploads.';
+        $error = 'File gagal disimpan. Silakan coba lagi.';
       }
     }
   }
