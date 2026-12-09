@@ -38,6 +38,26 @@ foreach (glob($dir . '/*') ?: [] as $path) {
         ->execute([$nama, $isi, strlen($isi)]);
     $baru++;
 }
+// Rapikan tanggal kosong (0000-00-00) yang muncul saat impor dump lama,
+// supaya tidak memicu error pada MySQL 8 mode ketat.
+$pdo->exec("SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION'");
+$cols = $pdo->query("SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND DATA_TYPE IN ('date','datetime','timestamp')")->fetchAll(PDO::FETCH_ASSOC);
+$rapi = 0;
+foreach ($cols as $c) {
+    $t = $c['TABLE_NAME'];
+    $k = $c['COLUMN_NAME'];
+    if ($t === 'file_isi') continue;
+    try {
+        $rapi += $pdo->exec("UPDATE `$t` SET `$k` = NULL WHERE CAST(`$k` AS CHAR) LIKE '0000-00-00%'");
+    } catch (Throwable $e) {
+        // kolom NOT NULL atau bukan tanggal valid: lewati
+    }
+}
+if ($rapi > 0) {
+    echo "[seed] $rapi tanggal kosong dirapikan menjadi NULL" . PHP_EOL;
+}
+
 // Dump awal memuat hash kata sandi admin yang disamarkan ("..."), sehingga
 // login selalu gagal. Perbaiki hanya bila hash memang tidak valid.
 $u = $pdo->query("SELECT id, password_hash FROM users WHERE username = 'admin' LIMIT 1")->fetch(PDO::FETCH_ASSOC);

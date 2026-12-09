@@ -16,6 +16,8 @@ $pdo = new PDO('mysql:host='.DB_HOST.';port='.DB_PORT.';dbname='.DB_NAME.';chars
   PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
   PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
+// MySQL 8 memakai mode ketat yang menolak tanggal kosong bawaan data lama.
+$pdo->exec("SET SESSION sql_mode = 'NO_ENGINE_SUBSTITUTION'");
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function wajib_login() { if (empty($_SESSION['uid'])) { header('Location: login.php'); exit; } }
