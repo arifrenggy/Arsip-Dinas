@@ -7,7 +7,7 @@ DB_USER="${MYSQLUSER:-root}"
 DB_PASS="${MYSQLPASSWORD:-}"
 DB_NAME="${ARSIP_DB:-arsip_dinas}"
 
-args=(-h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER")
+args=(--skip-ssl -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER")
 if [ -n "$DB_PASS" ]; then args+=("-p$DB_PASS"); fi
 
 echo "[entrypoint] menunggu database $DB_HOST:$DB_PORT (user $DB_USER, db $DB_NAME)"
