@@ -38,4 +38,13 @@ foreach (glob($dir . '/*') ?: [] as $path) {
         ->execute([$nama, $isi, strlen($isi)]);
     $baru++;
 }
+// Dump awal memuat hash kata sandi admin yang disamarkan ("..."), sehingga
+// login selalu gagal. Perbaiki hanya bila hash memang tidak valid.
+$u = $pdo->query("SELECT id, password_hash FROM users WHERE username = 'admin' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+if ($u && (strlen((string) $u['password_hash']) < 50 || strpos((string) $u['password_hash'], '...') !== false)) {
+    $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
+        ->execute([password_hash('admin123', PASSWORD_DEFAULT), $u['id']]);
+    echo "[seed] kata sandi admin dipulihkan (hash awal tidak valid)" . PHP_EOL;
+}
+
 echo "[seed] berkas contoh: $baru baru, $ada sudah ada" . PHP_EOL;

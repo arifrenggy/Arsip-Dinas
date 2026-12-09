@@ -240,7 +240,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `username`, `password_hash`, `nama`, `role`, `bidang`) VALUES
-(1, 'admin', '$2y$10$djPZCVIhl/9lkgpEUYZL...t.Nlz9wVVIg.Kg2r4QWE7PYJS5MGLq', 'Administrator', 'admin_umum', 'Sekretariat / Umum');
+(1, 'admin', '$2y$10$3CRppRtF0JOa0wFC76dDYe3mATB0o02BYsI0rv6pjJSfCV/g5Xifm', 'Administrator', 'admin_umum', 'Sekretariat / Umum');
 
 --
 -- Indexes for dumped tables
