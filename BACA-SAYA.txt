@@ -1,0 +1,9 @@
+CARA PASANG
+1. Install XAMPP/Laragon (PHP 8.1+ dan MySQL), salin folder "arsip-dinas" ke htdocs (atau www).
+2. Buka phpMyAdmin > Import > pilih database.sql.
+3. Sesuaikan DB_USER / DB_PASS di config.php.
+4. Buka http://localhost/arsip-dinas/ — login awal: admin / admin123 (segera ganti).
+5. Pastikan folder uploads/ bisa ditulis (chmod 775 di Linux).
+
+KEAMANAN: file di uploads/ diblokir dari akses langsung (.htaccess); unduhan hanya lewat file.php setelah login.
+Jika memakai Nginx, blokir akses ke /uploads/ di konfigurasi server.
